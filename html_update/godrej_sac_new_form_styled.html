@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<link rel="icon" href="https://www.godrejproperties.com/favicon.ico?var=0.1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enquiry Table</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 50%;
+            margin: 20px 0;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+        }
+
+        th {
+            background-color: yellow;
+            text-align: left;
+        }
+
+        td {
+            text-align: left;
+            padding: 8px;
+        }
+
+        #enquiry-details {
+            margin-top: 20px;
+        }
+
+        .enquiry-detail {
+            background-color: yellow;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .selected-enquiry {
+            margin: 20px 0;
+        }
+
+        /* No-enquiry button + form (all rules scoped to #no-enquiry-section) */
+        #no-enquiry-section,
+        #no-enquiry-section * {
+            box-sizing: border-box;
+        }
+
+        #no-enquiry-section {
+            max-width: 560px;
+            margin-top: 20px;
+            padding: 24px;
+            background: #ffffff;
+            border: 1px solid #e3e7ee;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(20, 35, 70, 0.08);
+            text-align: center;
+            color: #1c2434;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        #no-enquiry-section .empty-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            background: #fff6d6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #no-enquiry-section .empty-icon svg { width: 28px; height: 28px; }
+
+        #no-enquiry-section h3 {
+            margin: 0 0 4px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        #no-enquiry-section .sub {
+            margin: 0 0 16px;
+            color: #6b7587;
+        }
+
+        #enquiry-form {
+            margin-top: 22px;
+            padding-top: 22px;
+            border-top: 1px solid #e3e7ee;
+            text-align: left;
+        }
+
+        #enquiry-form .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 16px;
+        }
+
+        #enquiry-form .form-row.full { grid-column: 1 / -1; }
+
+        #enquiry-form .form-row label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        #enquiry-form .req { color: #b3261e; }
+
+        #enquiry-form .form-row input {
+            width: 100%;
+            padding: 11px 12px;
+            font-size: 15px;
+            font-family: inherit;
+            color: #1c2434;
+            background: #ffffff;
+            border: 1px solid #cdd3de;
+            border-radius: 9px;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        #enquiry-form .form-row input:focus {
+            border-color: #0f4c81;
+            box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15);
+        }
+
+        #enquiry-form .form-row input[readonly] {
+            background: #f1f3f7;
+            color: #6b7587;
+            cursor: not-allowed;
+        }
+
+        #enquiry-form .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        #no-enquiry-section .btn {
+            padding: 11px 22px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background .15s, opacity .15s;
+        }
+
+        #no-enquiry-section .btn-primary { background: #0f4c81; color: #ffffff; }
+        #no-enquiry-section .btn-primary:hover { background: #0b3a64; }
+
+        #no-enquiry-section .btn-secondary { background: #ffffff; color: #1c2434; border-color: #cdd3de; }
+        #no-enquiry-section .btn-secondary:hover { background: #f3f5f9; }
+
+        #no-enquiry-section .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        #form-message:empty { display: none; }
+
+        #form-message {
+            margin-top: 16px;
+            padding: 11px 14px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f1f3f7;
+            color: #1c2434;
+        }
+
+        #form-message.error { background: #fdecea; color: #b3261e; }
+        #form-message.success { background: #e7f6ec; color: #1b7f3b; }
+
+        @media (max-width: 560px) {
+            #no-enquiry-section { padding: 18px; }
+            #enquiry-form .form-grid { grid-template-columns: 1fr; }
+            #enquiry-form .form-actions { flex-direction: column-reverse; }
+            #no-enquiry-section .btn { width: 100%; }
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://toolassets.haptikapi.com/athena2/prod/athena-sdk.v2.1.js"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<link rel="stylesheet" href="/landing-page/gisans.css?var=0.5">
+</head>
+
+<body>
+    <h1>Select an Enquiry</h1>
+
+    <!-- Enquiry Table -->
+    <table id="enquiry-table">
+        <thead>
+            <tr>
+                <th>Enquiry ID</th>
+                <th>Project Name</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="3">Loading...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Selected Enquiry -->
+    <div class="selected-enquiry">
+        <label>On Selection:</label>
+        <div id="selected-enquiry-id"></div>
+    </div>
+
+    <!-- Enquiry Details -->
+    <div id="enquiry-details"></div>
+
+    <!-- Shown only when the API returns no enquiries -->
+    <div id="no-enquiry-section" style="display:none;">
+        <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#b58900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        </div>
+        <h3>No enquiries found</h3>
+        <p class="sub">We couldn't find any enquiry for your number. You can create one now.</p>
+        <button type="button" id="open-enquiry-form-btn" class="btn btn-primary">Create Enquiry</button>
+
+        <form id="enquiry-form" style="display:none;" novalidate>
+            <div class="form-grid">
+                <div class="form-row">
+                    <label for="first-name">First Name <span class="req">*</span></label>
+                    <input type="text" id="first-name" name="firstName" maxlength="40" autocomplete="given-name" required>
+                </div>
+                <div class="form-row">
+                    <label for="last-name">Last Name <span class="req">*</span></label>
+                    <input type="text" id="last-name" name="lastName" maxlength="80" autocomplete="family-name" required>
+                </div>
+                <div class="form-row">
+                    <label for="visit-datetime">Visit Date &amp; Time <span class="req">*</span></label>
+                    <input type="datetime-local" id="visit-datetime" name="visitDateTime" required>
+                </div>
+                <div class="form-row">
+                    <label for="phone-number">Phone Number <span class="req">*</span></label>
+                    <input type="tel" id="phone-number" name="phoneNumber" maxlength="15" autocomplete="tel" required>
+                </div>
+                <div class="form-row full">
+                    <label for="created-datetime">Create Date &amp; Time</label>
+                    <input type="datetime-local" id="created-datetime" name="createdDateTime" readonly>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" id="submit-enquiry-btn" class="btn btn-primary">Submit</button>
+                <button type="button" id="cancel-enquiry-btn" class="btn btn-secondary">Cancel</button>
+            </div>
+            <div id="form-message"></div>
+        </form>
+    </div>
+
+    <script>
+        let base_url = "https://godrej--brokersb.sandbox.my.salesforce.com";
+        let phone = "9810190623";
+        let auth_token = "00D0w0000000VAo!AR8AQOEFEg7fo6DMiuWKNJEnwPheVkkDRDWoVxCGJ6Yb2e.weUl6oOVpTqABYgnrYIGCWTzG0_.A_RqrjxQtltQvTqB3nPTe";  // Token will be fetched from Haptik conversation details
+
+        const FALLBACK_BASE_URL = "https://godrej.my.salesforce.com";
+
+        // Backend proxy: mints the Salesforce token server-side so client_id/secret/password
+        // never ship in this page's JS
+        const TOKEN_API_URL = "https://enterprise-service.hellohaptik.com/integration/godrej/get-auth-token/";
+
+        function getConversationDataAsync() {
+            return new Promise((resolve) => {
+                window.AthenaSDK.getConversationData((response) => resolve(response));
+            });
+        }
+
+        function getUserDetailsAsync() {
+            return new Promise((resolve) => {
+                window.AthenaSDK.getUserDetails((response) => resolve(response));
+            });
+        }
+
+        // Strips a leading "91" country code so a 12-digit mobile_no becomes a 10-digit number
+        function toTenDigitPhone(mobileNo) {
+            if (!mobileNo) return mobileNo;
+            var digits = String(mobileNo).replace(/\D/g, '');
+            return digits.length > 10 ? digits.slice(-10) : digits;
+        }
+
+        function fetchAuthToken() {
+            return $.ajax({
+                url: TOKEN_API_URL,
+                type: 'POST'
+            });
+        }
+
+        async function init() {
+            const conversationResponse = await getConversationDataAsync();
+            console.log("Conversation DETAILS:", conversationResponse);
+            const convData = conversationResponse && conversationResponse.response;
+
+            if (convData && convData.baseurl && convData.phone_number && convData.auth_token) {
+                base_url = convData.baseurl;
+                phone = convData.phone_number;
+                auth_token = convData.auth_token;
+            } else {
+                const userDetailsResponse = await getUserDetailsAsync();
+                console.log("DETAILS:", userDetailsResponse);
+                const userData = userDetailsResponse && userDetailsResponse.response;
+
+                phone = toTenDigitPhone(userData && userData.mobile_no) || phone;
+                base_url = FALLBACK_BASE_URL;
+
+                try {
+                    const tokenResponse = await fetchAuthToken();
+                    auth_token = tokenResponse.access_token;
+                } catch (err) {
+                    console.error('Error fetching auth token', err);
+                }
+            }
+
+            console.log("BASE_URL", base_url);
+            console.log("phone", phone);
+            console.log("auth_token_new", auth_token);
+
+            fetchQueryNumbers();
+        }
+
+        function fetchQueryNumbers() {
+            var data = JSON.stringify([{ "phoneNumber": phone }]);
+
+            $.ajax({
+                url: base_url + '/services/apexrest/GetEnquiry',
+                type: 'POST',
+                data: data,
+                contentType: 'application/json',
+                headers: {
+                    'Authorization': 'Bearer ' + auth_token  // Use the auth_token from conversation details
+                },
+                success: function (response) {
+                    if (response.Sucess) {
+                        populateTable(response.EnquiryList);
+                    } else {
+                        $('#enquiry-table tbody').html('<tr><td colspan="3">No queries available</td></tr>');
+                        showNoEnquiryState();
+                    }
+                },
+                error: function () {
+                    // console.error('Error fetching query numbers');
+                    // $('#enquiry-table tbody').html('<tr><td colspan="3">Error loading queries</td></tr>');
+                    $('#enquiry-table tbody').html('<tr><td colspan="3">No queries available</td></tr>');
+                    showNoEnquiryState();
+                }
+            });
+        }
+
+        function populateTable(enquiries) {
+            var tbody = $('#enquiry-table tbody');
+            tbody.empty();
+
+            if (enquiries.length > 0) {
+                $.each(enquiries, function (index, enquiry) {
+                    var row = $('<tr></tr>')
+                        .append('<td><a href="#" class="enquiry-link">' + enquiry["Enquiry Id"] + '</a></td>')
+                        .append('<td>' + enquiry["Marketing Project Name"] + '</td>')
+                        .append('<td>' + enquiry["Enquiry Status"] + '</td>');
+
+                    // Attach the click event to the hyperlink
+                    row.find('.enquiry-link').click(function (event) {
+                        event.preventDefault(); // Prevent default link behavior
+                        $('#selected-enquiry-id').text(enquiry["Enquiry Id"]);
+                        fetchEnquiryDetail(enquiry["Enquiry Id"]);
+                    });
+
+                    tbody.append(row);
+                });
+            } else {
+                tbody.html('<tr><td colspan="3">No queries available</td></tr>');
+                showNoEnquiryState();
+            }
+        }
+
+        function fetchEnquiryDetail(enquiryId) {
+            var data = JSON.stringify([{ "enquiryId": enquiryId }]);
+
+            $.ajax({
+                url: base_url + '/services/apexrest/FetchEnquiryDetail',
+                type: 'POST',
+                data: data,
+                contentType: 'application/json',
+                headers: {
+                    'Authorization': 'Bearer ' + auth_token  // Use the auth_token from conversation details
+                },
+                success: function (response) {
+                    displayEnquiryDetails(response);
+                },
+                error: function () {
+                    console.error('Error fetching enquiry details');
+                    $('#enquiry-details').text('Error loading enquiry details');
+                }
+            });
+        }
+
+        function displayEnquiryDetails(details) {
+            var detailsContainer = $('#enquiry-details');
+            detailsContainer.empty();
+
+            if (details.Sucess && details.EnquiryList.length > 0) {
+                var enquiry = details.EnquiryList[0];
+
+                var table = $('<table></table>')
+                    .append('<tr><th>Field</th><th>Value</th></tr>');
+
+                var fields = [
+                    { label: 'Project Name', value: enquiry["Marketing Project Name"] },
+                    { label: 'Status', value: enquiry["Enquiry Status"] },
+                    { label: 'Created on', value: formatDateTime(enquiry["Created Date"]) },
+                    { label: 'Last updated on', value: formatDateTime(enquiry["Last updated on"]) },
+                    { label: 'Chat History', value: enquiry["Chat history"] }
+                ];
+
+                $.each(fields, function (index, field) {
+                    var row = $('<tr></tr>')
+                        .append('<td>' + field.label + '</td>')
+                        .append('<td>' + (field.value || 'N/A') + '</td>');
+                    table.append(row);
+                });
+
+                detailsContainer.append(table);
+            } else {
+                detailsContainer.text('No details available for this enquiry.');
+            }
+        }
+
+        // Helper function to format date and time to dd-mm-yyyy and AM/PM format
+        function formatDateTime(dateTimeStr) {
+            if (!dateTimeStr) return 'N/A';
+
+            var dateObj = new Date(dateTimeStr);
+
+            if (isNaN(dateObj)) return 'Invalid Date'; // In case the date is not valid
+
+            var day = String(dateObj.getDate()).padStart(2, '0');
+            var month = String(dateObj.getMonth() + 1).padStart(2, '0'); // Month is 0-based
+            var year = dateObj.getFullYear();
+
+            var hours = dateObj.getHours();
+            var minutes = String(dateObj.getMinutes()).padStart(2, '0');
+            var ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // the hour '0' should be '12'
+
+            var formattedDate = `${day}-${month}-${year}`;
+            var formattedTime = `${hours}:${minutes} ${ampm}`;
+
+            return `${formattedDate} ${formattedTime}`;
+        }
+
+        // ---------- No-enquiry form ----------
+
+        // PLACEHOLDER: replace with the real "create enquiry" endpoint
+        const CREATE_ENQUIRY_PATH = '/services/apexrest/CreateEnquiry';
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        // Date -> value accepted by <input type="datetime-local"> (local time)
+        function toDateTimeLocal(d) {
+            return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+                'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        }
+
+        function setFormMessage(text, type) {
+            $('#form-message').text(text).removeClass('error success').addClass(type || '');
+        }
+
+        function showNoEnquiryState() {
+            $('#no-enquiry-section').show();
+        }
+
+        function openEnquiryForm() {
+            $('#enquiry-form')[0].reset();
+            $('#phone-number').val(phone || '');
+            $('#created-datetime').val(toDateTimeLocal(new Date()));
+            setFormMessage('', '');
+            $('#open-enquiry-form-btn').hide();
+            $('#enquiry-form').show();
+            $('#first-name').focus();
+        }
+
+        function closeEnquiryForm() {
+            $('#enquiry-form').hide();
+            $('#open-enquiry-form-btn').show();
+            setFormMessage('', '');
+        }
+
+        function submitEnquiryForm(event) {
+            event.preventDefault();
+
+            var firstName = $.trim($('#first-name').val());
+            var lastName = $.trim($('#last-name').val());
+            var visitValue = $('#visit-datetime').val();
+            var phoneNumber = toTenDigitPhone($.trim($('#phone-number').val()));
+
+            if (!firstName || !lastName) {
+                setFormMessage('Please enter first name and last name.', 'error');
+                return;
+            }
+            if (!visitValue) {
+                setFormMessage('Please select the visit date and time.', 'error');
+                return;
+            }
+            if (!/^\d{10}$/.test(phoneNumber || '')) {
+                setFormMessage('Please enter a valid 10-digit phone number.', 'error');
+                return;
+            }
+
+            // Create date/time is stamped at the moment of submit
+            var createdAt = new Date();
+            $('#created-datetime').val(toDateTimeLocal(createdAt));
+
+            var data = JSON.stringify([{
+                "firstName": firstName,
+                "lastName": lastName,
+                "phoneNumber": phoneNumber,
+                "visitDateTime": new Date(visitValue).toISOString(),
+                "createdDateTime": createdAt.toISOString()
+            }]);
+
+            var submitBtn = $('#submit-enquiry-btn');
+            submitBtn.prop('disabled', true);
+            setFormMessage('Submitting...', '');
+
+            $.ajax({
+                url: base_url + CREATE_ENQUIRY_PATH,
+                type: 'POST',
+                data: data,
+                contentType: 'application/json',
+                headers: {
+                    'Authorization': 'Bearer ' + auth_token
+                },
+                success: function (response) {
+                    // Same response shape as the other APIs ("Sucess" flag) is assumed
+                    if (response && response.Sucess === false) {
+                        setFormMessage('Could not create the enquiry. Please try again.', 'error');
+                        submitBtn.prop('disabled', false);
+                        return;
+                    }
+                    setFormMessage('Your enquiry has been submitted.', 'success');
+                    $('#enquiry-form input').prop('readonly', true);
+                    $('#cancel-enquiry-btn').hide();
+                    submitBtn.hide();
+                },
+                error: function (xhr) {
+                    console.error('Error creating enquiry', xhr.status, xhr.responseText);
+                    setFormMessage('Something went wrong. Please try again.', 'error');
+                    submitBtn.prop('disabled', false);
+                }
+            });
+        }
+
+        $('#open-enquiry-form-btn').on('click', openEnquiryForm);
+        $('#cancel-enquiry-btn').on('click', closeEnquiryForm);
+        $('#enquiry-form').on('submit', submitEnquiryForm);
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        $(document).ready(init);
+    </script>
+</body>
+
+</html>
